@@ -12,7 +12,6 @@ struct LicenseView: View {
 
     var body: some View {
         ZStack {
-            // 背景
             LinearGradient(
                 colors: [Color(red: 0.06, green: 0.07, blue: 0.12),
                          Color(red: 0.10, green: 0.12, blue: 0.20)],
@@ -24,15 +23,13 @@ struct LicenseView: View {
                 VStack(spacing: 22) {
                     Spacer(minLength: 40)
 
-                    // 图标
                     Image(systemName: "location.north.circle.fill")
                         .font(.system(size: 64))
                         .foregroundStyle(.blue.gradient)
                         .padding(.bottom, 4)
 
-                    // 标题
                     VStack(spacing: 8) {
-                        Text("亮叔科技")
+                        Text("软件")
                             .font(.system(size: 28, weight: .bold))
                             .foregroundStyle(.white)
 
@@ -41,7 +38,6 @@ struct LicenseView: View {
                             .foregroundStyle(.white.opacity(0.6))
                     }
 
-                    // 提示
                     if !gate.lastMessage.isEmpty {
                         Text(gate.lastMessage)
                             .font(.system(size: 13))
@@ -49,7 +45,6 @@ struct LicenseView: View {
                             .padding(.top, 2)
                     }
 
-                    // 输入框
                     HStack(spacing: 10) {
                         TextField("", text: $cardKey, prompt: Text("输入卡密").foregroundStyle(.white.opacity(0.35)))
                             .focused($focused)
@@ -81,7 +76,6 @@ struct LicenseView: View {
                     }
                     .padding(.horizontal, 26)
 
-                    // 激活按钮
                     Button {
                         focused = false
                         gate.activate(cardKey: cardKey)
@@ -102,7 +96,6 @@ struct LicenseView: View {
                     .disabled(gate.busy)
                     .padding(.horizontal, 26)
 
-                    // 试用按钮
                     if !LicenseGate.trialUsed() {
                         Button {
                             focused = false
@@ -120,12 +113,17 @@ struct LicenseView: View {
                         .padding(.horizontal, 26)
                     }
 
-                    Spacer(minLength: 30)
+                    Spacer(minLength: 24)
 
-                    Text("联系客服 QQ：365326202")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.35))
-                        .padding(.bottom, 24)
+                    VStack(spacing: 6) {
+                        Text("客服QQ：365326202")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white.opacity(0.45))
+                        Text("客服微信：chendaliang99")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white.opacity(0.45))
+                    }
+                    .padding(.bottom, 28)
                 }
             }
         }
