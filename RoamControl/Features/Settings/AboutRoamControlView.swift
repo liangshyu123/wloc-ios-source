@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct AboutRoamControlView: View {
     @Environment(AppModel.self) private var appModel
@@ -33,7 +34,7 @@ struct AboutRoamControlView: View {
 
             CollapsibleSection("免责声明", key: AboutSection.disclaimer, expanded: $expandedSections) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("wloc 仅供在你自己拥有并控制的设备上进行定位相关的开发与测试。")
+                    Text("软件 仅供在你自己拥有并控制的设备上进行定位相关的开发与测试。")
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("位置模拟会影响所有依赖系统定位的应用。在使用导航、紧急呼叫、出行服务或位置共享功能之前，请务必先恢复真实位置。")
@@ -119,7 +120,7 @@ struct AboutRoamControlView: View {
                 guideRow(
                     "连接状态",
                     symbol: "circle.fill",
-                    text: "显示 wloc 处于就绪、连接中还是已激活状态。点按可查看连接详情。"
+                    text: "显示 软件 处于就绪、连接中还是已激活状态。点按可查看连接详情。"
                 )
                 guideRow(
                     "设置",
@@ -148,13 +149,13 @@ struct AboutRoamControlView: View {
                     guideRow(
                         "飞行模式指引",
                         symbol: "airplane",
-                        text: "使用移动数据时，请按提示临时打开飞行模式。本地连接可用后 wloc 会自动继续，并会告知你何时可以关闭飞行模式。"
+                        text: "使用移动数据时，请按提示临时打开飞行模式。本地连接可用后 软件 会自动继续，并会告知你何时可以关闭飞行模式。"
                     )
                 }
                 guideRow(
                     "中断会话恢复",
                     symbol: "arrow.trianglehead.2.clockwise.rotate.90",
-                    text: "如果 wloc 没有收到正常的结束信号，下次启动时可选择恢复会话、短暂重连以还原真实位置，或确认位置已恢复。"
+                    text: "如果 软件 没有收到正常的结束信号，下次启动时可选择恢复会话、短暂重连以还原真实位置，或确认位置已恢复。"
                 )
             }
 
@@ -201,11 +202,26 @@ struct AboutRoamControlView: View {
                 )
             }
 
+            CollapsibleSection("联系我们", key: AboutSection.contact, expanded: $expandedSections) {
+                infoRow(
+                    "客服 QQ",
+                    symbol: "message.fill",
+                    detail: "365326202",
+                    copyText: "365326202"
+                )
+                infoRow(
+                    "客服微信",
+                    symbol: "bubble.left.and.bubble.right.fill",
+                    detail: "chendaliang99",
+                    copyText: "chendaliang99"
+                )
+            }
+
             CollapsibleSection("设置与支持", key: AboutSection.settings, expanded: $expandedSections) {
                 guideRow(
                     "配对与连接",
                     symbol: "iphone.and.arrow.forward",
-                    text: appModel.virtualPathAvailable ? "当前无需配对，安装后即可使用。" : "配对这台 iPhone（仅需一次），以便 wloc 能通过\(TunnelProvider.current.inlineName)识别它。"
+                    text: appModel.virtualPathAvailable ? "当前无需配对，安装后即可使用。" : "配对这台 iPhone（仅需一次），以便 软件 能通过\(TunnelProvider.current.inlineName)识别它。"
                 )
                 guideRow(
                     "连接状态",
@@ -218,28 +234,15 @@ struct AboutRoamControlView: View {
                     text: "重新查看引导流程，不会删除你的配对、收藏、历史或偏好设置。"
                 )
                 guideRow(
-                    "重置 wloc",
+                    "重置 软件",
                     symbol: "arrow.counterclockwise",
                     text: "清除配对记录和已保存的应用选择，然后返回引导流程。"
                 )
             }
 
-            CollapsibleSection("项目信息", key: AboutSection.project, expanded: $expandedSections) {
-                linkRow(
-                    "Telegram 频道",
-                    symbol: "paperplane.fill",
-                    detail: "@wlocios",
-                    url: "https://t.me/wlocios"
-                )
-                linkRow(
-                    "项目地址",
-                    symbol: "chevron.left.forwardslash.chevron.right",
-                    detail: "GitHub",
-                    url: "https://github.com/ios151/wloc-ios"
-                )
-            }
+
         }
-        .navigationTitle("关于 wloc")
+        .navigationTitle("关于 软件")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -264,7 +267,7 @@ struct AboutRoamControlView: View {
                 }
 
                 VStack(spacing: 5) {
-                    Text("wloc")
+                    Text("软件")
                         .font(.title2.bold())
 
                     Text("在一张简洁的地图上选择、测试并移动这台 iPhone 上报的位置。")
@@ -287,20 +290,20 @@ struct AboutRoamControlView: View {
     /// 未配置虚拟外设时，第二步取决于隧道由谁提供。
     private var tunnelStepText: String {
         switch TunnelProvider.current {
-        case .builtIn: "启用本机隧道（wloc 自带，不必装别的应用）。"
+        case .builtIn: "启用本机隧道（软件 自带，不必装别的应用）。"
         case .localDevVPN: "连接 LocalDevVPN。"
         case .proxyApp: "开启提供隧道的代理应用。"
         }
     }
 
     private var workingPrincipleFooter: String {
-        let base = "wloc 仅用于在你自己的设备上进行基于位置的应用开发与测试。"
+        let base = "软件 仅用于在你自己的设备上进行基于位置的应用开发与测试。"
         if appModel.virtualPathAvailable {
             return base + "位置通过虚拟外设直接注入本机，不需要配对记录、VPN 或代理工具。"
         }
         switch TunnelProvider.current {
         case .builtIn:
-            return base + "需要 wloc 自带的本机隧道提供回环连接。"
+            return base + "需要 软件 自带的本机隧道提供回环连接。"
         case .localDevVPN:
             return base + "需要 LocalDevVPN 提供回环连接。"
         case .proxyApp:
@@ -322,6 +325,38 @@ struct AboutRoamControlView: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("第 \(number) 步。\(text)")
+    }
+
+    private func infoRow(_ title: String, symbol: String, detail: String, copyText: String) -> some View {
+        Button {
+            UIPasteboard.general.string = copyText
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.blue)
+                    .frame(width: 26, height: 24)
+                    .accessibilityHidden(true)
+
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+
+                Spacer(minLength: 8)
+
+                Text(detail)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+
+                Image(systemName: "doc.on.doc")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func linkRow(_ title: String, symbol: String, detail: String, url: String) -> some View {
@@ -378,6 +413,7 @@ struct AboutRoamControlView: View {
 }
 
 private enum AboutSection: Hashable {
+    case contact
     case acknowledgements, disclaimer, quickStart, selection, map, control, route, settings, project
 }
 
