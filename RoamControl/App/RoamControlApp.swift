@@ -5,7 +5,7 @@ struct RoamControlApp: App {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var appModel = AppModel.shared
-    @StateObject private var license = LicenseGate()
+    @State private var license = LicenseGate()
 
     var body: some Scene {
         WindowGroup {
