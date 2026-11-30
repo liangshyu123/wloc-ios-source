@@ -5,35 +5,49 @@ struct RoamControlApp: App {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var appModel = AppModel.shared
+    @StateObject private var license = LicenseGate()
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if appModel.hasCompletedOnboarding || shouldBypassOnboarding {
-                    HomeView(
-                        showDeviceSetupInitially: appModel.shouldPresentDeviceSetup
-                            || shouldShowDeviceSetupInitially,
-                        showSettingsInitially: shouldShowSettingsInitially
-                    )
-                    .transition(.opacity)
+                if license.isVerified {
+                    mainContent
                 } else {
-                    OnboardingView()
+                    LicenseView(gate: license)
                         .transition(.opacity)
                 }
             }
-                .environment(appModel)
-                .preferredColorScheme(preferredColorScheme)
-                .animation(
-                    reduceMotion ? nil : .easeInOut(duration: 0.25),
-                    value: appModel.hasCompletedOnboarding
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: license.isVerified)
+        }
+    }
+
+    @ViewBuilder
+    private var mainContent: some View {
+        Group {
+            if appModel.hasCompletedOnboarding || shouldBypassOnboarding {
+                HomeView(
+                    showDeviceSetupInitially: appModel.shouldPresentDeviceSetup
+                        || shouldShowDeviceSetupInitially,
+                    showSettingsInitially: shouldShowSettingsInitially
                 )
-                .onOpenURL { url in
-                    appModel.handleOpenURL(url)
-                }
-                .onChange(of: scenePhase) { _, phase in
-                    guard phase == .active else { return }
-                    appModel.appBecameActive()
-                }
+                .transition(.opacity)
+            } else {
+                OnboardingView()
+                    .transition(.opacity)
+            }
+        }
+        .environment(appModel)
+        .preferredColorScheme(preferredColorScheme)
+        .animation(
+            reduceMotion ? nil : .easeInOut(duration: 0.25),
+            value: appModel.hasCompletedOnboarding
+        )
+        .onOpenURL { url in
+            appModel.handleOpenURL(url)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            appModel.appBecameActive()
         }
     }
 
