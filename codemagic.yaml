@@ -47,7 +47,7 @@ workflows:
             DEVELOPMENT_TEAM="" \
             ROAMCONTROL_BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-      - name: 打包未签名 IPA
+      - name: 打包未签名 IPA（标准版 + 隧道版）
         script: |
           set -e
           APP_PATH="$CM_BUILD_DIR/wloc.xcarchive/Products/Applications/RoamControl.app"
@@ -75,9 +75,12 @@ workflows:
           echo "版本：$VER"
 
           STD_IPA="wloc-standard-${VER}.ipa"
+          TUNNEL_IPA="wloc-tunnel-${VER}.ipa"
           pack "$STD_IPA" yes
+          pack "$TUNNEL_IPA" no
 
           echo "STD_IPA=$CM_BUILD_DIR/$STD_IPA" >> "$CM_ENV"
+          echo "TUNNEL_IPA=$CM_BUILD_DIR/$TUNNEL_IPA" >> "$CM_ENV"
     artifacts:
       - $CM_BUILD_DIR/*.ipa
       - /tmp/xcodebuild_logs/*.log
