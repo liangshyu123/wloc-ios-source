@@ -67,7 +67,8 @@ final class LicenseGate: ObservableObject {
 
     /// 从后台拉弹窗配置
     func loadUIConfig() {
-        guard let url = URL(string: LicenseConfig.serverBase + "/card/x/ui") else { return }
+        let uiPath = "/card/x/ui/" + LicenseConfig.appKey
+        guard let url = URL(string: LicenseConfig.serverBase + uiPath) else { return }
         var req = URLRequest(url: url)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 10
