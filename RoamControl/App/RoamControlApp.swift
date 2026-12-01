@@ -12,6 +12,10 @@ struct RoamControlApp: App {
             Group {
                 if license.isVerified {
                     mainContent
+                        // 常驻顶部倒计时（激活后一直显示）
+                        .overlay(alignment: .top) {
+                            TopCountdownBar(gate: license)
+                        }
                 } else {
                     LicenseView(gate: license)
                         .transition(.opacity)
@@ -48,6 +52,8 @@ struct RoamControlApp: App {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             appModel.appBecameActive()
+            license.loadUIConfig()
+            license.refreshExpiry()
         }
     }
 
@@ -83,5 +89,83 @@ struct RoamControlApp: App {
 #else
         false
 #endif
+    }
+}
+
+// MARK: - 顶部常驻倒计时条
+
+struct TopCountdownBar: View {
+    @ObservedObject var gate: LicenseGate
+    @State private var now = Date()
+
+    // 每秒刷新
+    private let ticker = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer().frame(height: 0)   // 贴顶
+            bar
+        }
+        .ignoresSafeArea(edges: .top)
+        .onReceive(ticker) { t in
+            now = t
+        }
+    }
+
+    private var bar: some View {
+        let left = gate.expiresAt - now.timeIntervalSince1970
+        let isPermanent = left > 3650 * 86400.0
+        let expired = left <= 0
+        let urgent = !expired && left < 86400
+
+        let label: String = {
+            if expired { return "已到期" }
+            if isPermanent { return "永久有效" }
+            let total = Int(max(0, left))
+            let d = total / 86400
+            let h = (total % 86400) / 3600
+            let m = (total % 3600) / 60
+            let s = total % 60
+            if d > 0 {
+                return "\(d)天 \(h)时 \(m)分 \(s)秒"
+            } else if h > 0 {
+                return "\(h)时 \(m)分 \(s)秒"
+            } else {
+                return "\(m)分 \(s)秒"
+            }
+        }()
+
+        let bg: Color = expired
+            ? Color(red: 0.55, green: 0.15, blue: 0.12)
+            : (urgent ? Color(red: 0.85, green: 0.28, blue: 0.24)
+                      : Color(red: 0.13, green: 0.42, blue: 0.85))
+
+        return HStack(spacing: 6) {
+            Image(systemName: expired ? "exclamationmark.triangle.fill" : "clock.fill")
+                .font(.system(size: 11, weight: .semibold))
+            Text(expired ? "授权已到期" : "剩余 \(label)")
+                .font(.system(size: 12, weight: .semibold))
+                .monospacedDigit()
+            if !isPermanent && !expired {
+                Spacer(minLength: 0)
+                Text("到期 \(formattedDate(gate.expiresAt))")
+                    .font(.system(size: 11))
+                    .opacity(0.85)
+                    .monospacedDigit()
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .background(bg)
+        .animation(.easeInOut(duration: 0.2), value: urgent)
+        .animation(.easeInOut(duration: 0.2), value: expired)
+    }
+
+    private func formattedDate(_ ts: TimeInterval) -> String {
+        let df = DateFormatter()
+        df.dateFormat = "yyyy-MM-dd HH:mm"
+        return df.string(from: Date(timeIntervalSince1970: ts))
     }
 }

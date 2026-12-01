@@ -50,6 +50,36 @@ final class LicenseGate: ObservableObject {
     init() {
         self.deviceId = LicenseGate.makeDeviceId()
         restore()
+        loadUIConfig()
+    }
+
+    /// 从后台拉弹窗配置
+    func loadUIConfig() {
+        guard let url = URL(string: LicenseConfig.serverBase + "/card/x/ui") else { return }
+        var req = URLRequest(url: url)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        req.timeoutInterval = 10
+        URLSession.shared.dataTask(with: req) { [weak self] data, _, err in
+            guard let data = data, err == nil,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let d = json["data"] as? [String: Any] else { return }
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if let v = d["title"] as? String, !v.isEmpty { self.uiTitle = v }
+                if let v = d["subtitle"] as? String, !v.isEmpty { self.uiSubtitle = v }
+                if let v = d["notice"] as? String { self.uiNotice = v }
+                if let v = d["contact"] as? String { self.uiContact = v }
+                if let v = d["coverUrl"] as? String { self.uiCoverUrl = v }
+                if let v = d["template"] as? String, !v.isEmpty { self.uiTemplate = v }
+                if let arr = d["buttons"] as? [[String: Any]] {
+                    self.uiCustomButtons = arr.compactMap { item in
+                        guard let t = item["text"] as? String, !t.isEmpty else { return nil }
+                        return ["text": t, "url": (item["url"] as? String) ?? ""]
+                    }
+                }
+                NSLog("[KAMI] UI config loaded: %@ / %d buttons", self.uiTitle, self.uiCustomButtons.count)
+            }
+        }.resume()
     }
 
     // MARK: 设备标识（Keychain 持久，卸载重装不变）
@@ -72,6 +102,20 @@ final class LicenseGate: ObservableObject {
         let hex = digest.map { String(format: "%02x", $0) }.joined()
         KeychainStore.set(service: kcService, account: kcAccount, value: hex)
         return hex
+    }
+
+    /// 从服务器刷新剩余时间（切回前台时调用）
+    func refreshExpiry() {
+        guard let tk = token else { return }
+        post("/api/heartbeat", body: ["token": tk, "deviceId": deviceId]) { [weak self] ok, json, _ in
+            guard let self = self, let json = json else { return }
+            guard let success = json["ok"] as? Bool, success,
+                  let data = json["data"] as? [String: Any] else { return }
+            if let rm = data["remain_ms"] as? Double, rm > 0 {
+                self.expiresAt = Date().timeIntervalSince1970 + rm / 1000.0
+                self.save()
+            }
+        }
     }
 
     // MARK: 网络
