@@ -32,6 +32,15 @@ enum LicenseStatus: Int {
 @MainActor
 final class LicenseGate: ObservableObject {
 
+    // ---- 后台弹窗配置（全部 @Published，界面实时跟随）----
+    @Published private(set) var uiTitle: String = "欢迎使用"
+    @Published private(set) var uiSubtitle: String = "卡密验证 · 一机一码"
+    @Published private(set) var uiNotice: String = ""
+    @Published private(set) var uiContact: String = ""
+    @Published private(set) var uiCoverUrl: String = ""
+    @Published private(set) var uiTemplate: String = "blue"
+    @Published private(set) var uiCustomButtons: [[String: String]] = []
+
     @Published private(set) var status: LicenseStatus = .unactivated
     @Published private(set) var expiresAt: TimeInterval = 0
     @Published private(set) var lastMessage: String = ""

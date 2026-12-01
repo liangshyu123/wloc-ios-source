@@ -15,7 +15,6 @@ struct LicenseView: View {
     private var accent: Color {
         switch gate.uiTemplate {
         case "pink": return Color(red: 0.93, green: 0.30, blue: 0.52)
-        case "pink": return Color(red: 0.93, green: 0.30, blue: 0.52)
         default:     return Color(red: 0.15, green: 0.47, blue: 0.95)
         }
     }
