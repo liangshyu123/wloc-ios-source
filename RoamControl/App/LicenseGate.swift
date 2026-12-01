@@ -12,8 +12,8 @@ import CryptoKit
 
 enum LicenseConfig {
     static let serverBase = "https://www.liangshukeji.uno"
-    static let appKey     = "AK_0fcf4063e8755a56"
-    static let appSecret  = "SK_a2123252299cae65eb557b7cafb2303e8fb009a640a036eb"
+    static let appKey     = "AK_aad750288269b3c7"
+    static let appSecret  = "SK_df2db57faddcbf3af3d01ef53f81216a8033b262da2e6933"
     static let heartbeatInterval: TimeInterval = 5
 }
 
