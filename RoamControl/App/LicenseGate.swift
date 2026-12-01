@@ -40,6 +40,9 @@ final class LicenseGate: ObservableObject {
     @Published private(set) var uiCoverUrl: String = ""
     @Published private(set) var uiTemplate: String = "blue"
     @Published private(set) var uiCustomButtons: [[String: String]] = []
+    @Published private(set) var uiTrialEnabled: Bool = true
+    @Published private(set) var uiPasteEnabled: Bool = true
+    @Published private(set) var uiTrialBtnText: String = "免费试用 1 小时"
 
     @Published private(set) var status: LicenseStatus = .unactivated
     @Published private(set) var expiresAt: TimeInterval = 0
@@ -80,6 +83,9 @@ final class LicenseGate: ObservableObject {
                 if let v = d["contact"] as? String { self.uiContact = v }
                 if let v = d["coverUrl"] as? String { self.uiCoverUrl = v }
                 if let v = d["template"] as? String, !v.isEmpty { self.uiTemplate = v }
+                if let v = d["trialEnabled"] as? Bool { self.uiTrialEnabled = v }
+                if let v = d["pasteEnabled"] as? Bool { self.uiPasteEnabled = v }
+                if let v = d["trialBtn"] as? String, !v.isEmpty { self.uiTrialBtnText = v }
                 if let arr = d["buttons"] as? [[String: Any]] {
                     self.uiCustomButtons = arr.compactMap { item in
                         guard let t = item["text"] as? String, !t.isEmpty else { return nil }

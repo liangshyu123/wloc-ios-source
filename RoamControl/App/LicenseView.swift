@@ -111,6 +111,7 @@ struct LicenseView: View {
                                     .stroke(accent.opacity(0.25), lineWidth: 1)
                             )
 
+                        if gate.uiPasteEnabled {
                         Button {
                             if let s = UIPasteboard.general.string {
                                 cardKey = s.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -122,6 +123,7 @@ struct LicenseView: View {
                                 .frame(width: 50, height: 50)
                                 .background(boxColor)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
                         }
                     }
                     .padding(.horizontal, 26)
@@ -146,13 +148,13 @@ struct LicenseView: View {
                     .disabled(gate.busy)
                     .padding(.horizontal, 26)
 
-                    // ---- 试用按钮 ----
-                    if !LicenseGate.trialUsed() {
+                    // ---- 试用按钮（后台开关 + 文字）----
+                    if gate.uiTrialEnabled && !LicenseGate.trialUsed() {
                         Button {
                             focused = false
                             gate.startTrial()
                         } label: {
-                            Text("免费试用 1 小时")
+                            Text(gate.uiTrialBtnText)
                                 .font(.system(size: 15.5, weight: .medium))
                                 .foregroundStyle(accent)
                                 .frame(maxWidth: .infinity)
