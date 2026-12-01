@@ -96,23 +96,16 @@ struct RoamControlApp: App {
 
 struct TopCountdownBar: View {
     @ObservedObject var gate: LicenseGate
-    @State private var now = Date()
-
-    // 每秒刷新
-    private let ticker = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer().frame(height: 0)   // 贴顶
-            bar
+        // TimelineView 每秒自动重绘，不依赖 Combine
+        TimelineView(.periodic(from: .now, by: 1.0)) { context in
+            bar(now: context.date)
         }
         .ignoresSafeArea(edges: .top)
-        .onReceive(ticker) { t in
-            now = t
-        }
     }
 
-    private var bar: some View {
+    private func bar(now: Date) -> some View {
         let left = gate.expiresAt - now.timeIntervalSince1970
         let isPermanent = left > 3650 * 86400.0
         let expired = left <= 0
