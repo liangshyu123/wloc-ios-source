@@ -148,21 +148,21 @@ struct LicenseView: View {
                     .disabled(gate.busy)
                     .padding(.horizontal, 26)
 
-                    // ---- 试用按钮（后台开关 + 文字）----
-                    if gate.uiTrialEnabled && !LicenseGate.trialUsed() {
+                    // ---- 试用按钮（后台开关）----
+                    if gate.uiTrialEnabled {
                         Button {
                             focused = false
                             gate.startTrial()
                         } label: {
-                            Text(gate.uiTrialBtnText)
+                            Text(LicenseGate.trialUsed() ? "本机已试用过" : gate.uiTrialBtnText)
                                 .font(.system(size: 15.5, weight: .medium))
-                                .foregroundStyle(accent)
+                                .foregroundStyle(LicenseGate.trialUsed() ? subColor : accent)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)
                                 .background(boxColor)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
-                        .disabled(gate.busy)
+                        .disabled(gate.busy || LicenseGate.trialUsed())
                         .padding(.horizontal, 26)
                     }
 
