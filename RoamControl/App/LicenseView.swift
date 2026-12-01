@@ -248,8 +248,12 @@ struct CoverImageView: View {
             }
             return
         }
-        // http
-        guard let u = URL(string: urlString) else { return }
+        // http：相对路径要补全域名
+        var full = urlString
+        if full.hasPrefix("/") {
+            full = "https://www.liangshukeji.uno" + full
+        }
+        guard let u = URL(string: full) else { return }
         URLSession.shared.dataTask(with: u) { data, _, _ in
             guard let data = data, let img = UIImage(data: data) else { return }
             DispatchQueue.main.async { image = img }
