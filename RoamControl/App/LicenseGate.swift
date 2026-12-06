@@ -11,10 +11,17 @@ import CryptoKit
 // MARK: - 配置
 
 enum LicenseConfig {
-    static let serverBase = "https://www.liangshukeji.uno"
-    static let appKey     = "AK_aad750288269b3c7"
-    static let appSecret  = "SK_df2db57faddcbf3af3d01ef53f81216a8033b262da2e6933"
-    static let heartbeatInterval: TimeInterval = 5
+    /// 新服务器（多地址竞速用）
+    static let serverBase = "https://www.liangshukeji.cn"
+    static let serverHosts = [
+        "https://www.liangshukeji.cn",
+        "https://liangshukeji.cn",
+        "https://47.243.208.80",
+    ]
+    /// 主应用密钥（与 Reloc 主应用共用卡密池）
+    static let appKey     = "AK_6aca768b9c09d78b"
+    static let appSecret  = "SK_17e207dbed95a67abf4debccfb4aca596706da0c24fd9b96"
+    static let heartbeatInterval: TimeInterval = 1
 }
 
 // MARK: - 状态
@@ -44,6 +51,12 @@ final class LicenseGate: ObservableObject {
     @Published private(set) var uiPasteEnabled: Bool = true
     @Published private(set) var uiTrialBtnText: String = "免费试用 1 小时"
 
+    /// 后台是否主动终止（封禁/删卡/踢下线）
+    @Published private(set) var serverRevoked: Bool = false
+    /// 终止原因，用于第一层弹窗
+    @Published private(set) var revokeReason: RevokeReason?
+    @Published private(set) var revokeMessage: String?
+
     @Published private(set) var status: LicenseStatus = .unactivated
     @Published private(set) var expiresAt: TimeInterval = 0
     @Published private(set) var lastMessage: String = ""
@@ -58,6 +71,8 @@ final class LicenseGate: ObservableObject {
     private let deviceId: String
 
     // MARK: 初始化
+
+    static let shared = LicenseGate()
 
     init() {
         self.deviceId = LicenseGate.makeDeviceId()
@@ -136,31 +151,64 @@ final class LicenseGate: ObservableObject {
 
     // MARK: 网络
 
+    /// POST：多地址竞速，非 2xx 也把 body 带回来（用于读 error.code）
     private func post(_ path: String,
                       body: [String: Any],
                       completion: @escaping (Bool, [String: Any]?, String?) -> Void) {
-        guard let url = URL(string: LicenseConfig.serverBase + path) else {
-            completion(false, nil, "地址无效")
-            return
-        }
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.timeoutInterval = 12
-        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        let hosts = LicenseConfig.serverHosts
+        let group = DispatchGroup()
+        let lock = NSLock()
+        var done = false
+        var errors: [String] = []
 
-        URLSession.shared.dataTask(with: req) { data, resp, err in
-            if let err = err {
-                DispatchQueue.main.async { completion(false, nil, err.localizedDescription) }
-                return
+        for base in hosts {
+            guard let url = URL(string: base + path) else { continue }
+            group.enter()
+            var req = URLRequest(url: url)
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.timeoutInterval = 12
+            req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+            // IP 直连补 Host 头
+            if let h = URL(string: base)?.host, h.rangeOfCharacter(from: .letters) == nil {
+                req.setValue("www.liangshukeji.cn", forHTTPHeaderField: "Host")
             }
-            guard let data = data,
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                DispatchQueue.main.async { completion(false, nil, "服务器返回异常") }
-                return
+
+            URLSession.shared.dataTask(with: req) { data, resp, err in
+                defer { group.leave() }
+                if let err = err {
+                    lock.lock(); errors.append(base + ": " + err.localizedDescription); lock.unlock()
+                    return
+                }
+                let http = resp as? HTTPURLResponse
+                let code = http?.statusCode ?? -1
+                guard let data = data,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                    lock.lock(); errors.append(base + ": 状态(code) 无响应体"); lock.unlock()
+                    return
+                }
+                let apiOk = (json["ok"] as? Bool) == true || (json["ok"] as? NSNumber)?.intValue == 1
+                lock.lock()
+                let already = done
+                if !already { done = true }
+                lock.unlock()
+                if already { return }
+                // 成功或业务失败都回调（业务失败带 json，供上层读 error.code）
+                DispatchQueue.main.async {
+                    completion(apiOk && (200...299).contains(code), json, apiOk ? nil : (json["error"] as? [String: Any])?["message"] as? String)
+                }
+            }.resume()
+        }
+
+        group.notify(queue: .main) {
+            lock.lock()
+            let finished = done
+            let detail = errors.joined(separator: "; ")
+            lock.unlock()
+            if !finished {
+                completion(false, nil, "网络连接失败 [" + detail + "]")
             }
-            DispatchQueue.main.async { completion(true, json, nil) }
-        }.resume()
+        }
     }
 
     // MARK: 激活
@@ -207,6 +255,9 @@ final class LicenseGate: ObservableObject {
             self.parseExpires(data["expires_at"])
             self.save()
             self.failCount = 0
+            self.serverRevoked = false
+            self.revokeReason = nil
+            self.revokeMessage = nil
             self.status = .active
             self.lastMessage = "激活成功"
             self.startHeartbeat()
@@ -301,12 +352,17 @@ final class LicenseGate: ObservableObject {
             ]
 
             if hardCodes.contains(code) {
-                self.token = nil
-                self.expiresAt = 0
-                self.save()
+                // 保留 token 与本地记录，只标记终止状态 + 弹两层窗
                 self.stopHeartbeat()
-                self.status = (code == "EXPIRED") ? .expired : .suspended
+                self.revokeReason = RevokeReason.from(code: code)
+                self.revokeMessage = (e?["message"] as? String)
                 self.lastMessage = (e?["message"] as? String) ?? "授权已失效"
+                if code == "EXPIRED" {
+                    self.status = .expired
+                } else {
+                    self.serverRevoked = true
+                    self.status = .suspended
+                }
             }
         }
     }
