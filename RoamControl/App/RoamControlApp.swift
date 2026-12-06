@@ -5,7 +5,8 @@ struct RoamControlApp: App {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var appModel = AppModel.shared
-    @StateObject private var license = LicenseGate()
+    @StateObject private var license = LicenseGate.shared
+    @State private var showRevokeNotice = false
 
     var body: some Scene {
         WindowGroup {
@@ -20,6 +21,22 @@ struct RoamControlApp: App {
                     LicenseView(gate: license)
                         .transition(.opacity)
                 }
+            }
+            // 第一层：终止原因 + 联系方式（可关闭）
+            .overlay {
+                if let reason = license.revokeReason, showRevokeNotice {
+                    RevokeNoticeView(
+                        reason: reason,
+                        serverMessage: license.revokeMessage
+                    ) {
+                        withAnimation(.easeOut(duration: 0.2)) { showRevokeNotice = false }
+                    }
+                    .transition(.opacity)
+                    .zIndex(100)
+                }
+            }
+            .onChange(of: license.revokeReason?.rawValue) { _ in
+                if license.revokeReason != nil { showRevokeNotice = true }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: license.isVerified)
         }
