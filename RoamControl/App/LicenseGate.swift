@@ -261,7 +261,12 @@ final class LicenseGate: ObservableObject {
             }
 
             self.token = tk
-            self.parseExpires(data["expires_at"])
+            if let plan = data["plan"] as? [String: Any], (plan["type"] as? String) == "permanent" {
+                // 永久卡：expires_at 是 null，不能让它算成已到期
+                self.expiresAt = Date().timeIntervalSince1970 + 100 * 365 * 86400
+            } else {
+                self.parseExpires(data["expires_at"])
+            }
             self.save()
             self.failCount = 0
             self.recheckTimer?.invalidate()
@@ -366,7 +371,11 @@ final class LicenseGate: ObservableObject {
                     if self.timer == nil { self.startHeartbeat() }
                 }
                 if let data = json["data"] as? [String: Any] {
-                    if let rm = data["remain_ms"] as? Double {
+                    if let plan = data["plan"] as? [String: Any], (plan["type"] as? String) == "permanent" {
+                        // 永久卡：保持永久，不参与倒计时
+                        self.expiresAt = Date().timeIntervalSince1970 + 100 * 365 * 86400
+                        self.save()
+                    } else if let rm = data["remain_ms"] as? Double {
                         // 后台加时 / 减时 / 改成已到期：一律以服务端为准
                         self.expiresAt = Date().timeIntervalSince1970 + rm / 1000.0
                         self.save()
