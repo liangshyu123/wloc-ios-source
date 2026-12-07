@@ -1,9 +1,8 @@
-# Codemagic CI —— 构建 定位 未签名 IPA
-
+# Codemagic CI —— 构建 iOS27 主/副应用（未签名，自带 VPN），一次排队出两个包
 workflows:
   unsigned-ipa:
-    name: 定位 Unsigned IPA
-    max_build_duration: 60
+    name: iOS27 主应用 + 副应用
+    max_build_duration: 90
     instance_type: mac_mini_m2
     environment:
       xcode: "27.1"
@@ -11,7 +10,7 @@ workflows:
         XCODE_PROJECT: "RoamControl.xcodeproj"
         XCODE_SCHEME: "RoamControl"
     scripts:
-      - name: 打印工具链与可用 scheme
+      - name: 工具链与 scheme
         script: |
           set -e
           xcodebuild -version
@@ -30,57 +29,73 @@ workflows:
           zsh scripts/build-pairing-engine.sh
           test -d Frameworks/RoamPairingFFI.xcframework
 
-      - name: 构建未签名 Release 归档
+      - name: 归档 · 主应用
         script: |
           set -e
-          xcodebuild clean archive \
-            -project "$XCODE_PROJECT" \
-            -scheme "$XCODE_SCHEME" \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$CM_BUILD_DIR/定位.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGN_ENTITLEMENTS="" \
-            DEVELOPMENT_TEAM="" \
-            ROAMCONTROL_BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BUILD_NUM=$(date -u +%m%d%H%M)
+          echo "BUILD_NUM=$BUILD_NUM" >> "$CM_ENV"
+          xcodebuild clean archive             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME"             -configuration Release -sdk iphoneos             -destination 'generic/platform=iOS'             -archivePath "$CM_BUILD_DIR/main.xcarchive"             CURRENT_PROJECT_VERSION="$BUILD_NUM"             IPHONEOS_DEPLOYMENT_TARGET=26.0             SWIFT_ACTIVE_COMPILATION_CONDITIONS=""             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" DEVELOPMENT_TEAM=""             2>&1 | tee "$CM_BUILD_DIR/build-main.log" | tail -40
 
-      - name: 打包未签名 IPA（标准版 + 隧道版）
+      - name: 打包 · 主应用
         script: |
           set -e
-          APP_PATH="$CM_BUILD_DIR/定位.xcarchive/Products/Applications/RoamControl.app"
-          if [ ! -d "$APP_PATH" ]; then
-            echo "未找到 .app：$APP_PATH" >&2
-            ls -R "$CM_BUILD_DIR/定位.xcarchive/Products" || true
-            exit 1
-          fi
-
           pack() {
-            local out="$1" strip_tunnel="$2"
-            local work="$CM_BUILD_DIR/ipa_$(basename "$out" .ipa)"
-            rm -rf "$work" && mkdir -p "$work/Payload"
-            cp -R "$APP_PATH" "$work/Payload/"
-            if [ "$strip_tunnel" = "yes" ]; then
-              rm -rf "$work/Payload/RoamControl.app/PlugIns/WlocTunnel.appex"
+            local arch="$1" bid="$2" name="$3" out="$4"
+            local app="$CM_BUILD_DIR/$arch.xcarchive/Products/Applications/RoamControl.app"
+            test -d "$app"
+            rm -rf "$CM_BUILD_DIR/Payload" && mkdir -p "$CM_BUILD_DIR/Payload"
+            cp -R "$app" "$CM_BUILD_DIR/Payload/"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $name" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $bid" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            if [ -d "$CM_BUILD_DIR/Payload/RoamControl.app/PlugIns" ]; then
+              for ext in "$CM_BUILD_DIR"/Payload/RoamControl.app/PlugIns/*.appex; do
+                [ -d "$ext" ] || continue
+                base=$(basename "$ext" .appex)
+                /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${bid}.${base}" "$ext/Info.plist" || true
+              done
             fi
-            (cd "$work" && zip -qry "$CM_BUILD_DIR/$out" Payload)
+            (cd "$CM_BUILD_DIR" && zip -r -y -q "$out" Payload)
+            echo "--- $out ---"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            ls "$CM_BUILD_DIR/Payload/RoamControl.app/PlugIns" || true
             ls -lh "$CM_BUILD_DIR/$out"
           }
+          pack main com.liangshu.ios27 iOS27主应用 iOS27-main.ipa
 
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
-          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist")
-          VER="${VERSION}-${BUILD}"
-          echo "版本：$VER"
+      - name: 归档 · 副应用（KAMI_AGENT）
+        script: |
+          set -e
+          xcodebuild clean archive             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME"             -configuration Release -sdk iphoneos             -destination 'generic/platform=iOS'             -archivePath "$CM_BUILD_DIR/agent.xcarchive"             CURRENT_PROJECT_VERSION="$BUILD_NUM"             IPHONEOS_DEPLOYMENT_TARGET=26.0             SWIFT_ACTIVE_COMPILATION_CONDITIONS="KAMI_AGENT"             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" DEVELOPMENT_TEAM=""             2>&1 | tee "$CM_BUILD_DIR/build-agent.log" | tail -40
 
-          STD_IPA="定位-standard-${VER}.ipa"
-          TUNNEL_IPA="定位-tunnel-${VER}.ipa"
-          pack "$STD_IPA" yes
-          pack "$TUNNEL_IPA" no
+      - name: 打包 · 副应用
+        script: |
+          set -e
+          pack() {
+            local arch="$1" bid="$2" name="$3" out="$4"
+            local app="$CM_BUILD_DIR/$arch.xcarchive/Products/Applications/RoamControl.app"
+            test -d "$app"
+            rm -rf "$CM_BUILD_DIR/Payload" && mkdir -p "$CM_BUILD_DIR/Payload"
+            cp -R "$app" "$CM_BUILD_DIR/Payload/"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $name" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $bid" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            if [ -d "$CM_BUILD_DIR/Payload/RoamControl.app/PlugIns" ]; then
+              for ext in "$CM_BUILD_DIR"/Payload/RoamControl.app/PlugIns/*.appex; do
+                [ -d "$ext" ] || continue
+                base=$(basename "$ext" .appex)
+                /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${bid}.${base}" "$ext/Info.plist" || true
+              done
+            fi
+            (cd "$CM_BUILD_DIR" && zip -r -y -q "$out" Payload)
+            echo "--- $out ---"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$CM_BUILD_DIR/Payload/RoamControl.app/Info.plist"
+            ls "$CM_BUILD_DIR/Payload/RoamControl.app/PlugIns" || true
+            ls -lh "$CM_BUILD_DIR/$out"
+          }
+          pack agent com.liangshu.ios27.agent iOS27副应用 iOS27-agent.ipa
 
-          echo "STD_IPA=$CM_BUILD_DIR/$STD_IPA" >> "$CM_ENV"
-          echo "TUNNEL_IPA=$CM_BUILD_DIR/$TUNNEL_IPA" >> "$CM_ENV"
     artifacts:
-      - $CM_BUILD_DIR/*.ipa
-      - /tmp/xcodebuild_logs/*.log
+      - $CM_BUILD_DIR/iOS27-main.ipa
+      - $CM_BUILD_DIR/iOS27-agent.ipa
+      - $CM_BUILD_DIR/build-*.log
