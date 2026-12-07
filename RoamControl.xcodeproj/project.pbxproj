@@ -334,7 +334,7 @@
 				INFOPLIST_FILE = "Configuration/RoamControl-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.yu9191.wloc;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liangshu.ios27;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				ROAMCONTROL_BUILD_TIMESTAMP = "2026-10-14T14:32:57Z";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -361,7 +361,7 @@
 				INFOPLIST_FILE = "Configuration/RoamControl-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.yu9191.wloc;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liangshu.ios27;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				ROAMCONTROL_BUILD_TIMESTAMP = "2026-10-14T14:32:57Z";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -390,7 +390,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.yu9191.wloc.LiveActivity;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liangshu.ios27.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -418,7 +418,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.yu9191.wloc.LiveActivity;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liangshu.ios27.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -447,7 +447,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.yu9191.wloc.WlocTunnel;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liangshu.ios27.WlocTunnel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -476,7 +476,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.yu9191.wloc.WlocTunnel;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liangshu.ios27.WlocTunnel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

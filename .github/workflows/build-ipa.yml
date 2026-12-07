@@ -10,22 +10,35 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suffix: main
+            display: iOS27主应用
+            bundle: com.liangshu.ios27
+            cond: ""
+          - suffix: agent
+            display: iOS27副应用
+            bundle: com.liangshu.ios27.agent
+            cond: KAMI_AGENT
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show toolchain
+      - name: Select newest Xcode
         run: |
+          NEWEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          echo "使用 $NEWEST"
+          sudo xcode-select -s "$NEWEST/Contents/Developer"
           xcodebuild -version
-          xcodebuild -list -project RoamControl.xcodeproj
 
       - name: Install Rust + iOS target
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
           . "$HOME/.cargo/env"
           rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-          "$HOME/.cargo/bin/cargo" --version
 
       - name: Build pairing engine (Rust xcframework)
         run: |
@@ -35,40 +48,47 @@ jobs:
           zsh scripts/build-pairing-engine.sh
           test -d Frameworks/RoamPairingFFI.xcframework
 
-      - name: Archive (unsigned)
+      - name: Archive (unsigned) — ${{ matrix.display }}
         run: |
           set -o pipefail
           BUILD_NUM=$(date -u +%m%d%H%M)
-          echo "BUILD_NUM=$BUILD_NUM" >> $GITHUB_ENV
           xcodebuild clean archive \
             -project RoamControl.xcodeproj \
             -scheme RoamControl \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -archivePath "$PWD/build/wloc.xcarchive" \
+            -archivePath "$PWD/build/${{ matrix.suffix }}.xcarchive" \
             CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            MARKETING_VERSION="1.0" \
+            IPHONEOS_DEPLOYMENT_TARGET=26.0 \
+            PRODUCT_BUNDLE_IDENTIFIER="${{ matrix.bundle }}" \
+            INFOPLIST_KEY_CFBundleDisplayName="${{ matrix.display }}" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="${{ matrix.cond }}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
-            2>&1 | tee build.log | tail -60
+            2>&1 | tee build-${{ matrix.suffix }}.log | tail -50
 
-      - name: Package unsigned IPA (standard, no tunnel ext)
+      - name: Package unsigned IPA
         run: |
-          APP="build/wloc.xcarchive/Products/Applications/RoamControl.app"
+          APP="build/${{ matrix.suffix }}.xcarchive/Products/Applications/RoamControl.app"
           test -d "$APP"
           rm -rf Payload && mkdir -p Payload
           cp -R "$APP" Payload/
-          rm -rf Payload/RoamControl.app/PlugIns/WlocTunnel.appex
-          rm -f iPhoneApp-unsigned.ipa
-          zip -r -y -q iPhoneApp-unsigned.ipa Payload
+          # 未签名分发：去掉需要 entitlements 的扩展，避免安装后异常
+          rm -rf Payload/RoamControl.app/PlugIns
+          rm -f "iOS27-${{ matrix.suffix }}.ipa"
+          zip -r -y -q "iOS27-${{ matrix.suffix }}.ipa" Payload
+          echo "--- Info.plist ---"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" Payload/RoamControl.app/Info.plist
-          ls -lh iPhoneApp-unsigned.ipa
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Payload/RoamControl.app/Info.plist
+          ls -lh "iOS27-${{ matrix.suffix }}.ipa"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ipa
-          path: iPhoneApp-unsigned.ipa
+          name: ipa-${{ matrix.suffix }}
+          path: iOS27-${{ matrix.suffix }}.ipa

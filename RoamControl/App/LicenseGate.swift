@@ -18,9 +18,15 @@ enum LicenseConfig {
         "https://liangshukeji.cn",
         "https://47.243.208.80",
     ]
-    /// 主应用密钥（与 Reloc 主应用共用卡密池）
+#if KAMI_AGENT
+    /// 副应用：独立卡密池
+    static let appKey     = "AK_cc9c4fc5cdf555fe"
+    static let appSecret  = "SK_866af6d786b5390bd24d0ce3ce2ed5ade500b507081c4e4d"
+#else
+    /// 主应用：与 Reloc 主应用共用卡密池
     static let appKey     = "AK_6aca768b9c09d78b"
     static let appSecret  = "SK_17e207dbed95a67abf4debccfb4aca596706da0c24fd9b96"
+#endif
     static let heartbeatInterval: TimeInterval = 1
 }
 
