@@ -111,14 +111,14 @@ final class OnDevicePairingCoordinator {
 
         let request = BGContinuedProcessingTaskRequest(
             identifier: identifier,
-            title: "wloc",
+            title: "iOS27专用",
             subtitle: "正在准备安全配对…"
         )
         request.strategy = .fail
 
         Task {
             do {
-                try await BGTaskScheduler.shared.submitTaskRequest(request)
+                try await BGTaskScheduler.shared.submit(request)
             } catch {
                 BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
                 submittedTaskIdentifier = nil
