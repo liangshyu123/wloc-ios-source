@@ -347,9 +347,12 @@ final class LicenseGate: ObservableObject {
         post("/api/heartbeat", body: ["token": tk, "deviceId": deviceId]) { [weak self] ok, json, err in
             guard let self = self else { return }
 
-            if err != nil {
+            // 关键：只有「完全没有响应体」才算网络失败；
+            // 业务失败（封禁/删卡/解绑/到期）同样会带 err 文案，不能在这里 return，
+            // 否则硬错误码永远读不到，后台操作对客户端等于无效。
+            if json == nil {
                 self.failCount += 1
-                return   // 网络问题不影响本地状态
+                return
             }
             guard let json = json else { return }
 

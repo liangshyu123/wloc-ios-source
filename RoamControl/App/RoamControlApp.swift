@@ -38,6 +38,10 @@ struct RoamControlApp: App {
             .onChange(of: license.revokeReason?.rawValue) { _ in
                 if license.revokeReason != nil { showRevokeNotice = true }
             }
+            // 后台解绑 / 封禁 / 删卡 / 踢下线：立刻停掉定位会话，避免“卡片锁了但模拟还在跑”
+            .onChange(of: license.isVerified) { _, verified in
+                if !verified { appModel.stopLocationSession() }
+            }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: license.isVerified)
         }
     }
