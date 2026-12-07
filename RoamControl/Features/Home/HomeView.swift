@@ -992,7 +992,7 @@ struct HomeView: View {
         mapModel.show(routePlanner.alternatives.map(\.route))
     }
 
-    /// 「我的位置」作为路线起点：等 wloc 自己把真实位置定到再用。
+    /// 「我的位置」作为路线起点：等定位自己把真实位置定到再用。
     private func locateRealOrigin() async -> LocationTarget? {
         guard let coordinate = await mapModel.realLocationForRoute() else { return nil }
         return LocationTarget(

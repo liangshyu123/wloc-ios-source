@@ -168,7 +168,7 @@ struct SettingsView: View {
                     NavigationLink {
                         AboutRoamControlView()
                     } label: {
-                        Label("关于 wloc", systemImage: "info.circle")
+                        Label("关于定位", systemImage: "info.circle")
                     }
 
                     LabeledContent("版本", value: versionText)
@@ -184,7 +184,7 @@ struct SettingsView: View {
                     }
                     .foregroundStyle(.primary)
 
-                    Button("重置 wloc", role: .destructive) {
+                    Button("重置定位", role: .destructive) {
                         isConfirmingReset = true
                     }
 
@@ -209,7 +209,7 @@ struct SettingsView: View {
                 .environment(appModel)
         }
         .confirmationDialog(
-            "确定重置 wloc？",
+            "确定重置定位？",
             isPresented: $isConfirmingReset,
             titleVisibility: .visible
         ) {

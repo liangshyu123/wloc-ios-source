@@ -180,7 +180,7 @@ final class OnDevicePairingCoordinator {
     private func beginLegacyBackgroundTask() {
         endLegacyBackgroundTask()
         legacyBackgroundTaskID = UIApplication.shared.beginBackgroundTask(
-            withName: "wloc.pairing"
+            withName: "定位.pairing"
         ) { [weak self] in
             Task { @MainActor in
                 self?.endLegacyBackgroundTask()
@@ -196,7 +196,7 @@ final class OnDevicePairingCoordinator {
 
     private func runNativePairing() {
         guard let session = rc_remote_pairing_session_create() else {
-            fail("wloc 无法启动其配对引擎。")
+            fail("定位无法启动其配对引擎。")
             return
         }
 
@@ -217,7 +217,7 @@ final class OnDevicePairingCoordinator {
             else { return }
 
             var result = RCRemotePairingResult()
-            let returnCode = "wloc".withCString { hostName in
+            let returnCode = "定位".withCString { hostName in
                 "Mac17,7".withCString { hostModel in
                     rc_remote_pairing_session_run(
                         session,
@@ -255,7 +255,7 @@ final class OnDevicePairingCoordinator {
         phase = .showingPIN(pin)
         backgroundTask?.progress.completedUnitCount = 55
         backgroundTask?.updateTitle(
-            "wloc 配对代码",
+            "定位配对代码",
             subtitle: "在“设置”中输入 \(pin)"
         )
     }
@@ -265,15 +265,15 @@ final class OnDevicePairingCoordinator {
         phase = .waitingForSettings
         backgroundTask?.progress.completedUnitCount = 25
         backgroundTask?.updateTitle(
-            "wloc",
-            subtitle: "在“设置”中选择“与 wloc 配对”"
+            "定位",
+            subtitle: "在“设置”中选择“与定位配对”"
         )
     }
 
     private func advertisementDidFail() {
         guard workerIsRunning, !cancellationRequested else { return }
         fail(
-            "需要本地网络权限。请在“设置 › 应用 › wloc”中开启后重试。"
+            "需要本地网络权限。请在“设置 › 应用 › 定位”中开启后重试。"
         )
     }
 
@@ -310,7 +310,7 @@ final class OnDevicePairingCoordinator {
             backgroundTask?.progress.completedUnitCount = 80
 
             guard let recordStore else {
-                fail("wloc 无法安全存储新的配对。")
+                fail("定位无法安全存储新的配对。")
                 return
             }
 
@@ -321,7 +321,7 @@ final class OnDevicePairingCoordinator {
                     self.phase = .success(device)
                     self.backgroundTask?.progress.completedUnitCount = 100
                     self.backgroundTask?.updateTitle(
-                        "wloc",
+                        "定位",
                         subtitle: "配对完成"
                     )
                     self.finishBackgroundTask(success: true)
@@ -337,7 +337,7 @@ final class OnDevicePairingCoordinator {
 
     private func pairingTaskExpired() {
         cancellationRequested = false
-        pendingFailureMessage = "配对耗时过长。请返回 wloc 后重试。"
+        pendingFailureMessage = "配对耗时过长。请返回定位后重试。"
         if let activeSession {
             rc_remote_pairing_session_cancel(activeSession)
         }

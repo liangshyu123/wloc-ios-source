@@ -3,7 +3,7 @@ import Foundation
 enum BackgroundTaskIdentifier {
     static func prefix(for component: String) -> String {
         let wildcardSuffix = ".\(component).*"
-        let bundleIdentifier = Bundle.main.bundleIdentifier ?? "com.yu9191.wloc"
+        let bundleIdentifier = Bundle.main.bundleIdentifier ?? "com.yu9191.定位"
 
         if let permittedIdentifiers = Bundle.main.object(
             forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers"

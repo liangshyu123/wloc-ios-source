@@ -48,7 +48,7 @@ struct WhatsNewSheet: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("wloc " + note.version)
+            Text("定位 " + note.version)
                 .font(.largeTitle.bold())
 
             Text("版本 " + note.version + " · 构建 " + note.build)

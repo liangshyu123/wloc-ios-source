@@ -122,7 +122,7 @@ final class RoutePlanner {
         }
     }
 
-    /// 起点是「我的位置」：先等 wloc 自己定位，再按显式起点规划（MapKit 当场取位置没跟上只会报「服务器出错」）。
+    /// 起点是「我的位置」：先等定位自己定位，再按显式起点规划（MapKit 当场取位置没跟上只会报「服务器出错」）。
     @discardableResult
     func preview(
         to target: LocationTarget,

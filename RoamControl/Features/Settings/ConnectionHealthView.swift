@@ -90,7 +90,7 @@ struct ConnectionHealthView: View {
             CollapsibleSection("分享诊断", key: HealthSection.share, expanded: $expandedSections) {
                 ShareLink(
                     item: diagnosticsText,
-                    subject: Text("wloc 诊断信息")
+                    subject: Text("定位诊断信息")
                 ) {
                     Label("分享诊断信息", systemImage: "square.and.arrow.up")
                 }
@@ -314,7 +314,7 @@ struct ConnectionHealthView: View {
         let checked = diagnostics.lastChecked?.formatted(date: .numeric, time: .standard) ?? "未运行"
 
         return """
-        wloc 诊断信息
+        定位诊断信息
         生成时间：\(Date().formatted(date: .numeric, time: .standard))
         应用版本：\(appVersion) (\(build))
         系统版本：\(UIDevice.current.systemVersion)

@@ -60,7 +60,7 @@ enum ExternalTunnelSource: String, CaseIterable, Identifiable {
         case .localDevVPN:
             "隧道未就绪时自动切到 LocalDevVPN 开启它。"
         case .proxyApp:
-            "由 Egern、ClashMi 一类的代理应用提供隧道，需把 10.7.0.1 配成回环地址。wloc 不会切到任何应用。"
+            "由 Egern、ClashMi 一类的代理应用提供隧道，需把 10.7.0.1 配成回环地址。定位不会切到任何应用。"
         }
     }
 }

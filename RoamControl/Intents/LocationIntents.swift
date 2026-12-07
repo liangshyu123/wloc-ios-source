@@ -8,9 +8,9 @@ enum LocationIntentError: Error, CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .notPaired:
-            return "当前无法开始模拟，请打开 wloc 检查连接状态。"
+            return "当前无法开始模拟，请打开定位检查连接状态。"
         case .needsForeground(let reason):
-            return "\(reason)请打开 wloc 查看详情。"
+            return "\(reason)请打开定位查看详情。"
         }
     }
 }
@@ -139,14 +139,14 @@ struct RestoreRealLocationIntent: AppIntent {
 
 /// 当前是否正在模拟位置。
 ///
-/// 快捷指令做一键切换时用它分支：读的是 wloc 自己的会话状态，而不是 VPN 的连接
+/// 快捷指令做一键切换时用它分支：读的是定位自己的会话状态，而不是 VPN 的连接
 /// 状态。「获取当前 VPN」拿不到 `NETunnelProviderManager` 配置的实时连接状态——
 /// 内置隧道明明连着，它也报未连接，据此判断会一直走设置位置那条路。
 struct LocationSimulationStateIntent: AppIntent {
     static var title: LocalizedStringResource = "是否正在模拟位置"
 
     static var description = IntentDescription(
-        "返回 wloc 当前是否正在模拟位置，用于在快捷指令里判断接下来该设置位置还是该恢复。"
+        "返回定位当前是否正在模拟位置，用于在快捷指令里判断接下来该设置位置还是该恢复。"
     )
 
     /// 只读应用内的状态，不碰网络，可以后台完成。

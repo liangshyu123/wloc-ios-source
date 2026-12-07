@@ -66,7 +66,7 @@ struct PairingSetupView: View {
                 Task { await appModel.removePairingRecord() }
             }
         } message: {
-            Text("wloc 需要一个新的 RPPairing 文件才能重新连接。")
+            Text("定位需要一个新的 RPPairing 文件才能重新连接。")
         }
     }
 
@@ -234,12 +234,12 @@ struct PairingSetupView: View {
                 Text("在“设置”中完成")
                     .font(.subheadline.weight(.semibold))
                 instructionRow("打开“设置 › 隐私与安全性 › 开发者模式”。")
-                instructionRow("点按“与 wloc 配对”。")
+                instructionRow("点按“与定位配对”。")
                 if appModel.onDevicePairing.usesPinlessPairing {
                     instructionRow("按系统提示确认即可，不需要输入六位配对码。")
                 } else {
                     instructionRow("系统会先要求输入密码：直接填这台 iPhone 的锁屏密码，不用等配对码。")
-                    instructionRow("输完后灵动岛会显示六位配对码（wloc 里也有），在“设置”提示时输入它。")
+                    instructionRow("输完后灵动岛会显示六位配对码（定位里也有），在“设置”提示时输入它。")
                 }
             }
 
@@ -312,7 +312,7 @@ struct PairingSetupView: View {
                 .font(.headline)
                 .foregroundStyle(.green)
 
-            Text("配对记录在这台 iPhone 上生成或校验，并仅存储于其钥匙串中。wloc 不会上传它。")
+            Text("配对记录在这台 iPhone 上生成或校验，并仅存储于其钥匙串中。定位不会上传它。")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -457,7 +457,7 @@ struct PairingSetupView: View {
         case .preparing:
             return "正在这台 iPhone 上启动专用会话。"
         case .waitingForSettings:
-            return "iOS 配对界面已能看到 wloc。"
+            return "iOS 配对界面已能看到定位。"
         case .showingPIN:
             return "在“设置”中输入六位数代码以确认。"
         case .storing:
@@ -480,7 +480,7 @@ struct PairingSetupView: View {
                 ? "在这台 iPhone 上安全创建配对，或导入已有文件。"
                 : "连接你的真机 iPhone 以创建配对，或导入已有文件。"
         case .paired:
-            return "当\(TunnelProvider.current.inlineName)连接后，wloc 即可使用此记录。"
+            return "当\(TunnelProvider.current.inlineName)连接后，定位即可使用此记录。"
         case .failed(let message):
             return message
         }
@@ -505,7 +505,7 @@ struct PairingSetupView: View {
                 return
             }
             let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("wloc-pairing.\(ext)")
+                .appendingPathComponent("定位-pairing.\(ext)")
             do {
                 try data.write(to: url, options: .atomic)
                 pairingShareItem = PairingShareItem(url: url)

@@ -23,7 +23,7 @@ import os
 /// 但这不代表能与代理类应用共存：iOS 同时只允许一条 VPN 生效，这条隧道起来时
 /// 系统会把正在跑的那条（Surge、ClashMi 等）断开。
 final class PacketTunnelProvider: NEPacketTunnelProvider {
-    private let log = Logger(subsystem: "com.yu9191.wloc.tunnel", category: "PacketTunnel")
+    private let log = Logger(subsystem: "com.yu9191.定位.tunnel", category: "PacketTunnel")
 
     override func startTunnel(
         options: [String: NSObject]?,

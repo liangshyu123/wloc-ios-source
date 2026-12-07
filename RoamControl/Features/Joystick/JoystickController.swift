@@ -126,7 +126,7 @@ final class JoystickController {
         await appModel.startLocationSession(at: origin)
 
         if case .idle = appModel.deviceSession.phase, phase == .preparing {
-            phase = .failed("wloc 无法启动摇杆会话。")
+            phase = .failed("定位无法启动摇杆会话。")
         }
     }
 

@@ -40,7 +40,7 @@ final class ConnectionDiagnosticsCoordinator: NSObject {
             finish(.passed("安全位置会话已激活并正常响应。"))
             return
         case .openingTunnel, .discovering, .connecting, .stopping:
-            finish(.failed("wloc 正在变更连接。请等待其完成后再次运行检查。"))
+            finish(.failed("定位正在变更连接。请等待其完成后再次运行检查。"))
             return
         case .idle, .failed:
             break

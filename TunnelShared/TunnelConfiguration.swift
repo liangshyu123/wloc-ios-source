@@ -13,11 +13,11 @@ enum TunnelConfiguration {
 
     /// 本机在隧道内的接口地址。
     static let defaultIfaceIP = "10.7.1.1/32"
-    /// 对端地址——wloc 连接配对服务、以及其他工具寻址时用的就是它。
+    /// 对端地址——定位连接配对服务、以及其他工具寻址时用的就是它。
     static let defaultPeerIP = "10.7.0.1/32"
 
     /// VPN 配置在系统设置里显示的名称。
-    static let displayName = "wloc 本机隧道"
+    static let displayName = "定位本机隧道"
 }
 
 /// 一个 CIDR 端点。

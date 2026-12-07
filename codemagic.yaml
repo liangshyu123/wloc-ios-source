@@ -1,8 +1,8 @@
-# Codemagic CI —— 构建 wloc 未签名 IPA
+# Codemagic CI —— 构建 定位 未签名 IPA
 
 workflows:
   unsigned-ipa:
-    name: wloc Unsigned IPA
+    name: 定位 Unsigned IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
@@ -39,7 +39,7 @@ workflows:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -archivePath "$CM_BUILD_DIR/wloc.xcarchive" \
+            -archivePath "$CM_BUILD_DIR/定位.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -50,10 +50,10 @@ workflows:
       - name: 打包未签名 IPA（标准版 + 隧道版）
         script: |
           set -e
-          APP_PATH="$CM_BUILD_DIR/wloc.xcarchive/Products/Applications/RoamControl.app"
+          APP_PATH="$CM_BUILD_DIR/定位.xcarchive/Products/Applications/RoamControl.app"
           if [ ! -d "$APP_PATH" ]; then
             echo "未找到 .app：$APP_PATH" >&2
-            ls -R "$CM_BUILD_DIR/wloc.xcarchive/Products" || true
+            ls -R "$CM_BUILD_DIR/定位.xcarchive/Products" || true
             exit 1
           fi
 
@@ -74,8 +74,8 @@ workflows:
           VER="${VERSION}-${BUILD}"
           echo "版本：$VER"
 
-          STD_IPA="wloc-standard-${VER}.ipa"
-          TUNNEL_IPA="wloc-tunnel-${VER}.ipa"
+          STD_IPA="定位-standard-${VER}.ipa"
+          TUNNEL_IPA="定位-tunnel-${VER}.ipa"
           pack "$STD_IPA" yes
           pack "$TUNNEL_IPA" no
 

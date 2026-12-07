@@ -72,12 +72,12 @@ enum PairingEngineMessages {
             "The location session was stopped.": "位置会话已停止。",
 
             // MARK: 引擎自身
-            "Roam Control could not start its pairing engine.": "wloc 无法启动配对引擎。",
+            "Roam Control could not start its pairing engine.": "定位无法启动配对引擎。",
             "The pairing engine stopped unexpectedly.": "配对引擎意外停止。",
-            "Roam Control could not start its device session.": "wloc 无法启动设备会话。",
+            "Roam Control could not start its device session.": "定位无法启动设备会话。",
             "The location session stopped unexpectedly.": "位置会话意外停止。",
-            "Roam Control could not open a local pairing connection.": "wloc 无法建立本地配对连接。",
-            "Roam Control could not determine its pairing port.": "wloc 无法确定自己的配对端口。",
+            "Roam Control could not open a local pairing connection.": "定位无法建立本地配对连接。",
+            "Roam Control could not determine its pairing port.": "定位无法确定自己的配对端口。",
 
             // MARK: 配对记录
             "The saved pairing record could not be read.": "无法读取已保存的配对记录。",
@@ -86,7 +86,7 @@ enum PairingEngineMessages {
             "The discovered device did not match the paired iPhone.":
                 "发现的设备与已配对的 iPhone 不一致。",
             "Roam Control could not identify this iPhone's pairing service.":
-                "wloc 无法识别这台 iPhone 的配对服务。",
+                "定位无法识别这台 iPhone 的配对服务。",
             "The saved pairing is no longer valid. Reset Device Setup and pair again.":
                 "已保存的配对不再有效。请在「设置 → 设备」中重置后重新配对。",
             "The iPhone rejected the saved pairing session.":
@@ -107,9 +107,9 @@ enum PairingEngineMessages {
             "LocalDevVPN did not make the iPhone connection available in time.":
                 "\(tunnel)未能及时让这台 iPhone 变为可连接。",
             "Roam Control could not reach the iPhone through LocalDevVPN.":
-                "wloc 无法通过\(tunnel)访问这台 iPhone。",
-            "The iPhone could not connect to Roam Control.": "iPhone 无法连接到 wloc。",
-            "The pairing request did not arrive in time.": "没有等到 iPhone 的配对请求，请回到 wloc 重试。",
+                "定位无法通过\(tunnel)访问这台 iPhone。",
+            "The iPhone could not connect to Roam Control.": "iPhone 无法连接到定位。",
+            "The pairing request did not arrive in time.": "没有等到 iPhone 的配对请求，请回到定位重试。",
             "The paired iPhone did not respond in time.": "已配对的 iPhone 未在预期时间内响应。",
 
             // MARK: 设备隧道
@@ -119,10 +119,10 @@ enum PairingEngineMessages {
             "LocalDevVPN did not open the secure tunnel in time.":
                 "\(tunnel)未能及时打开安全隧道。",
             "Roam Control could not open the secure device tunnel.":
-                "wloc 无法打开安全设备隧道。",
+                "定位无法打开安全设备隧道。",
             "The encrypted device tunnel took too long to start.": "加密设备隧道启动超时。",
             "Roam Control could not secure the device tunnel.":
-                "wloc 无法为设备隧道建立加密。",
+                "定位无法为设备隧道建立加密。",
             "The iPhone returned an invalid tunnel address.": "iPhone 返回的隧道地址无效。",
             "The iPhone returned an invalid service address.": "iPhone 返回的服务地址无效。",
 
@@ -130,10 +130,10 @@ enum PairingEngineMessages {
             "The iPhone's service directory took too long to respond.":
                 "iPhone 的服务目录响应超时。",
             "Roam Control could not open the iPhone's service directory.":
-                "wloc 无法打开这台 iPhone 的服务目录。",
+                "定位无法打开这台 iPhone 的服务目录。",
             "The iPhone's service handshake took too long.": "与 iPhone 的服务握手超时。",
             "Roam Control could not complete the iPhone service handshake.":
-                "wloc 无法完成与 iPhone 的服务握手。",
+                "定位无法完成与 iPhone 的服务握手。",
 
             // MARK: 定位服务
             "The location service took too long to open.": "定位服务打开超时。",
@@ -145,13 +145,13 @@ enum PairingEngineMessages {
                 "iPhone 的定位服务未就绪。",
             "The location controls took too long to open.": "定位控制通道打开超时。",
             "Roam Control could not open the iPhone's location controls.":
-                "wloc 无法打开这台 iPhone 的定位控制通道。",
+                "定位无法打开这台 iPhone 的定位控制通道。",
 
             // MARK: 位置下发
             "The iPhone did not accept the selected location.": "iPhone 未接受所选位置。",
             "The iPhone ended the active location session.":
                 "iPhone 结束了正在进行的位置会话。",
-            "Roam Control could not update the active location.": "wloc 无法更新当前位置。",
+            "Roam Control could not update the active location.": "定位无法更新当前位置。",
             "That location is outside the valid coordinate range.": "该坐标超出有效范围。"
         ]
     }

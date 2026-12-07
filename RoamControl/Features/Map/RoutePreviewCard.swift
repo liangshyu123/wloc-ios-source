@@ -401,7 +401,7 @@ struct RoutePreviewCard: View {
                 .fixedSize(horizontal: false, vertical: true)
 
         case .moving:
-            Text("请保持 wloc 运行。\(mode.title)过程中你可以使用其他应用。")
+            Text("请保持定位运行。\(mode.title)过程中你可以使用其他应用。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .center)

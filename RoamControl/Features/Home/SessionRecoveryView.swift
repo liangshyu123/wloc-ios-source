@@ -159,10 +159,10 @@ struct SessionRecoveryView: View {
     private var summaryText: String {
         if let destination = recovery.destination, recovery.isWalkingRoute {
             let mode = recovery.resolvedMode.title
-            return "wloc 在\(mode)前往 \(destination.name) 时未收到正常结束信号。你可以从上次保存的位置点继续，或安全恢复真实位置。"
+            return "定位在\(mode)前往 \(destination.name) 时未收到正常结束信号。你可以从上次保存的位置点继续，或安全恢复真实位置。"
         }
 
-        return "wloc 未收到位置 \(recovery.lastReportedLocation.name) 的正常结束信号。请选择这台 iPhone 接下来的操作。"
+        return "定位未收到位置 \(recovery.lastReportedLocation.name) 的正常结束信号。请选择这台 iPhone 接下来的操作。"
     }
 
     private var resumeTitle: String {

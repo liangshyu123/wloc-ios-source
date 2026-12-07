@@ -47,7 +47,7 @@ final class LocalTunnelController {
     private(set) var interfaceAddress: String
     private(set) var peerAddress: String
 
-    /// 这条隧道是不是 wloc 为自己的位置会话临时拉起来的。
+    /// 这条隧道是不是定位为自己的位置会话临时拉起来的。
     /// 只有记了这一笔的隧道才会在会话结束时被收掉，见 `startForSession()`。
     /// 不是界面状态，排除出观察跟踪，免得白白触发视图刷新。
     @ObservationIgnored

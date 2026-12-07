@@ -106,11 +106,11 @@ final class LocalDeviceSessionCoordinator: NSObject {
     private let browser = NetServiceBrowser()
     private let wifiPathMonitor = NWPathMonitor(requiredInterfaceType: .wifi)
     private let wifiPathMonitorQueue = DispatchQueue(
-        label: "com.yu9191.wloc.wifi-path",
+        label: "com.yu9191.定位.wifi-path",
         qos: .utility
     )
     private let serviceProbeQueue = DispatchQueue(
-        label: "com.yu9191.wloc.service-probe",
+        label: "com.yu9191.定位.service-probe",
         qos: .userInitiated
     )
     private var discoveredServices: [NetService] = []
@@ -327,7 +327,7 @@ final class LocalDeviceSessionCoordinator: NSObject {
             deviceCoordinate.latitude,
             deviceCoordinate.longitude
         ) == 0 else {
-            fail("wloc 无法更新当前位置。")
+            fail("定位无法更新当前位置。")
             return .failed
         }
 
@@ -593,7 +593,7 @@ final class LocalDeviceSessionCoordinator: NSObject {
 
     private func submitLocationTask() {
         guard pendingSession != nil, resolvedService != nil else {
-            fail("wloc 无法准备所选位置。")
+            fail("定位无法准备所选位置。")
             return
         }
         phase = .connecting
@@ -614,7 +614,7 @@ final class LocalDeviceSessionCoordinator: NSObject {
     private func beginLegacyBackgroundTask() {
         endLegacyBackgroundTask()
         legacyBackgroundTaskID = UIApplication.shared.beginBackgroundTask(
-            withName: "wloc.location"
+            withName: "定位.location"
         ) { [weak self] in
             Task { @MainActor in
                 self?.endLegacyBackgroundTask()
@@ -630,11 +630,11 @@ final class LocalDeviceSessionCoordinator: NSObject {
 
     private func runNativeLocationSession() {
         guard let pendingSession, let resolvedService else {
-            fail("wloc 丢失了位置会话的详细信息。")
+            fail("定位丢失了位置会话的详细信息。")
             return
         }
         guard let session = rc_location_session_create() else {
-            fail("wloc 无法启动其位置引擎。")
+            fail("定位无法启动其位置引擎。")
             return
         }
 

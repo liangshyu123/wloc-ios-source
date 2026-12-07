@@ -695,7 +695,7 @@ final class AppModel {
         among favourites: [LocationTarget]
     ) -> String {
         guard !favourites.isEmpty else {
-            return "收藏还是空的。先在 wloc 里收藏几个地点，再用快捷指令按名字调用。"
+            return "收藏还是空的。先在定位里收藏几个地点，再用快捷指令按名字调用。"
         }
         let shown = 12
         let names = favourites.prefix(shown).map { "「\($0.name)」" }.joined(separator: "、")
@@ -708,7 +708,7 @@ final class AppModel {
             guard let self else { return }
             await self.waitForPairingStatusToSettle()
             guard self.canStartLocationSession else {
-                self.externalEntryError = "当前无法开始模拟，请打开 wloc 检查连接状态。"
+                self.externalEntryError = "当前无法开始模拟，请打开定位检查连接状态。"
                 return
             }
             await self.startLocationSessionFromExternalEntry(at: target)

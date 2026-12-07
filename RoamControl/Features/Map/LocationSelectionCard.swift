@@ -599,8 +599,8 @@ struct LocationSelectionCard: View {
 
     /// 停止时是否顺带关闭 VPN，只在确实会关的时候才这么写。
     ///
-    /// 标准版的隧道由 LocalDevVPN 提供，wloc 不会去关它；隧道版里用户自己在设置页
-    /// 开的那条也不关（多半是留给别的 sideload 工具共用）。只有 wloc 为这次会话
+    /// 标准版的隧道由 LocalDevVPN 提供，定位不会去关它；隧道版里用户自己在设置页
+    /// 开的那条也不关（多半是留给别的 sideload 工具共用）。只有定位为这次会话
     /// 拉起来的隧道才会随会话一起收掉。
     private var stopAlsoClosesTunnelSuffix: String {
         guard TunnelProvider.current == .builtIn,

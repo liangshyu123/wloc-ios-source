@@ -28,17 +28,17 @@ enum TunnelIntentError: Error, CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .unavailable:
-            return "当前安装的 wloc 不含隧道扩展。请改用 LocalDevVPN，或安装隧道版。"
+            return "当前安装的定位不含隧道扩展。请改用 LocalDevVPN，或安装隧道版。"
         case .needsInitialSetup:
             // LocalizedStringResource 只接受字符串字面量，不能用 + 拼接。
-            return "隧道尚未配置。请先在 wloc 的「设置 → 设备 → 本机隧道」里启用一次，系统会请求添加 VPN 配置；之后即可从快捷指令控制。"
+            return "隧道尚未配置。请先在定位的「设置 → 设备 → 本机隧道」里启用一次，系统会请求添加 VPN 配置；之后即可从快捷指令控制。"
         case .didNotConnect(let message):
             return "\(message)"
         }
     }
 }
 
-/// 启用、停止或切换 wloc 内置的本机隧道。
+/// 启用、停止或切换定位内置的本机隧道。
 ///
 /// 隧道版专用。标准版的安装包里没有隧道扩展，此时直接报错而不是静默失败——
 /// 否则用户只会看到后续的定位动作莫名其妙地失败。
@@ -47,7 +47,7 @@ struct ControlLocalTunnelIntent: AppIntent {
 
     // IntentDescription 只有 init(stringLiteral:)，参数必须是单个字面量。
     static var description = IntentDescription(
-        "启用或停止 wloc 内置的回环隧道。启用后 wloc 可访问系统的配对服务，不需要另外安装 LocalDevVPN；其他依赖同一地址的工具也能使用这条隧道。"
+        "启用或停止定位内置的回环隧道。启用后定位可访问系统的配对服务，不需要另外安装 LocalDevVPN；其他依赖同一地址的工具也能使用这条隧道。"
     )
 
     /// 不需要打开应用：VPN 配置已存在时，启动隧道可以在后台完成。

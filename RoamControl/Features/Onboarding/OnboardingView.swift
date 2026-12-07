@@ -28,7 +28,7 @@ struct OnboardingView: View {
 
             VStack(spacing: 0) {
                 ZStack {
-                    Text("WLOC")
+                    Text("定位")
                         .font(.caption.weight(.bold))
                         .tracking(2.2)
                         .foregroundStyle(.secondary)
@@ -250,7 +250,7 @@ private struct OnboardingPage {
         return [
             OnboardingPage(
                 symbol: "location.viewfinder",
-                title: "欢迎使用 wloc",
+                title: "欢迎使用定位",
                 message: "在一张简洁的地图上，选择你的 iPhone 应出现的位置。",
                 colors: [.blue, .cyan]
             ),
@@ -264,7 +264,7 @@ private struct OnboardingPage {
             OnboardingPage(
                 symbol: "hand.raised.fill",
                 title: "隐私优先设计",
-                message: "选择是否以匿名活动计数帮助改进 wloc。仅在你开启后才会开始共享，之后可在「设置」中更改。",
+                message: "选择是否以匿名活动计数帮助改进定位。仅在你开启后才会开始共享，之后可在「设置」中更改。",
                 colors: [.indigo, .purple],
                 showsUsageStatisticsControl: true
             )

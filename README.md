@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Design/wloc-icon.png" width="128" height="128" alt="wloc">
+  <img src="Design/定位-icon.png" width="128" height="128" alt="定位">
 </p>
 
-<h1 align="center">wloc</h1>
+<h1 align="center">定位</h1>
 
 <p align="center">模拟本机定位，供 App 开发与测试使用。<br>仅用于你自己拥有并控制的设备。</p>
 

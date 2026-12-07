@@ -14,7 +14,7 @@
 
 打开 https://github.com/ios151/wloc-ios-source
 
-点右上角 **Fork** → 创建到你自己的账号下（比如 `liangshyu123/wloc-ios-source`）
+点右上角 **Fork** → 创建到你自己的账号下（比如 `liangshyu123/定位-ios-source`）
 
 ---
 
@@ -39,7 +39,7 @@
 在服务器/电脑上 clone 仓库后执行：
 
 ```bash
-cd wloc-ios-source
+cd 定位-ios-source
 
 # 备份
 cp RoamControl.xcodeproj/project.pbxproj RoamControl.xcodeproj/project.pbxproj.bak

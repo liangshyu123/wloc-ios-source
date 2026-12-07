@@ -103,7 +103,7 @@ struct MobileDataGuidanceView: View {
                 .background(.thinMaterial, in: Capsule())
 
                 Label(
-                    "wloc 应会自动继续。若未继续，请点按“继续”。",
+                    "定位应会自动继续。若未继续，请点按“继续”。",
                     systemImage: "checkmark.seal.fill"
                 )
                 .font(.caption)
@@ -150,7 +150,7 @@ struct MobileDataGuidanceView: View {
         case .connectionHelp:
             "如果你使用 Wi‑Fi，请确认\(provider.inlineName)显示为\(provider.connectedStateName)后重试。仅在确实使用 4G 或 5G 时才选择移动数据。"
         case .turnOff:
-            "请先确认\(provider.inlineName)显示为\(provider.connectedStateName)，再打开飞行模式，然后返回 wloc。若打开后连接随即中断，请改连 Wi‑Fi 重试。"
+            "请先确认\(provider.inlineName)显示为\(provider.connectedStateName)，再打开飞行模式，然后返回定位。若打开后连接随即中断，请改连 Wi‑Fi 重试。"
         case .turnBackOn:
             "安全位置会话已就绪。现在可以关闭飞行模式恢复网络；位置模拟会继续。"
         }

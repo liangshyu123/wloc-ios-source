@@ -34,8 +34,8 @@ struct StatusCard: View {
         switch state {
         case .notConfigured: "尚未加入配对支持。"
         case .ready: "已配对的设备可用。"
-        case .connecting: "wloc 正在准备安全设备会话。"
-        case .active: "wloc 正在控制该会话。"
+        case .connecting: "定位正在准备安全设备会话。"
+        case .active: "定位正在控制该会话。"
         case .failed(let message): message
         }
     }

@@ -40,7 +40,7 @@ enum ReleaseNotes {
             ReleaseNote.Highlight(
                 symbol: "iphone.and.arrow.forward",
                 title: "无码配对",
-                detail: "iOS 27 及以上可用。点「与 wloc 配对」后按系统提示确认，不用输入六位码。原来的配对码方式照常保留。"
+                detail: "iOS 27 及以上可用。点「与定位配对」后按系统提示确认，不用输入六位码。原来的配对码方式照常保留。"
             ),
             ReleaseNote.Highlight(
                 symbol: "mappin.circle.fill",

@@ -56,7 +56,7 @@ enum GPXDocument {
     ) -> Data {
         var lines: [String] = []
         lines.append("<?xml version=" + quoted("1.0") + " encoding=" + quoted("UTF-8") + "?>")
-        lines.append("<gpx version=" + quoted("1.1") + " creator=" + quoted("wloc")
+        lines.append("<gpx version=" + quoted("1.1") + " creator=" + quoted("定位")
             + " xmlns=" + quoted("http://www.topografix.com/GPX/1/1") + ">")
         lines.append("  <trk>")
         lines.append("    <name>" + escaped(name) + "</name>")

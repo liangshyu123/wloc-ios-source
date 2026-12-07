@@ -2,7 +2,7 @@ import Foundation
 
 /// 这条本地隧道由谁提供。
 ///
-/// 隧道版的安装包里带 `WlocTunnel` 扩展，wloc 自己就能建回环隧道，全程不必离开
+/// 隧道版的安装包里带 `WlocTunnel` 扩展，定位自己就能建回环隧道，全程不必离开
 /// 应用；标准版没有这个扩展——`packet-tunnel-provider` 与 `allow-vpn` 两个
 /// entitlement 免费证书签不出来——隧道得由别的应用提供。
 ///
@@ -13,7 +13,7 @@ import Foundation
 /// 三种情况的界面文案与出错引导都不同。集中放在这里，免得每处都各写一份判断，
 /// 也免得改了一处漏了另一处。
 enum TunnelProvider {
-    /// wloc 自带隧道扩展。
+    /// 定位自带隧道扩展。
     case builtIn
     /// 隧道由 LocalDevVPN 提供，必要时唤起它。
     case localDevVPN
@@ -75,7 +75,7 @@ enum TunnelProvider {
     var preparingDetail: String {
         switch self {
         case .builtIn: "隧道就绪后会自动继续。"
-        case .localDevVPN: "隧道启动后 wloc 会自动返回。"
+        case .localDevVPN: "隧道启动后定位会自动返回。"
         case .proxyApp: "正在查找这台 iPhone，请确认代理应用在运行。"
         }
     }
@@ -121,24 +121,24 @@ enum TunnelProvider {
     /// 还没通过隧道找到本机时的说明。
     var notFoundHint: String {
         switch self {
-        case .builtIn: "wloc 还没能通过本机隧道找到这台设备。"
-        case .localDevVPN: "wloc 尚未找到 LocalDevVPN 的设备连接。"
-        case .proxyApp: "wloc 还没能通过代理应用找到这台设备。"
+        case .builtIn: "定位还没能通过本机隧道找到这台设备。"
+        case .localDevVPN: "定位尚未找到 LocalDevVPN 的设备连接。"
+        case .proxyApp: "定位还没能通过代理应用找到这台设备。"
         }
     }
 
     /// 设备广播过期时的提示。
     var staleBroadcastFailure: String {
-        "wloc 发现了过期的设备广播。请将\(inlineName)关闭再开启后重试。"
+        "定位发现了过期的设备广播。请将\(inlineName)关闭再开启后重试。"
     }
 
     /// 找不到本机时的提示。
     var discoveryFailure: String {
         switch self {
         case .builtIn, .localDevVPN:
-            return "wloc 无法通过\(inlineName)找到这台 iPhone。请确认隧道已启用后重试。"
+            return "定位无法通过\(inlineName)找到这台 iPhone。请确认隧道已启用后重试。"
         case .proxyApp:
-            return "wloc 无法通过代理应用找到这台 iPhone。"
+            return "定位无法通过代理应用找到这台 iPhone。"
                 + "请确认它正在运行，且已把 10.7.0.1 配成回环地址。"
         }
     }
@@ -147,7 +147,7 @@ enum TunnelProvider {
     var initialSetupGuidance: String {
         switch self {
         case .builtIn:
-            "请打开 wloc，在「设置 → 设备 → 本机隧道」里启用一次隧道，系统会请求添加 VPN 配置。"
+            "请打开定位，在「设置 → 设备 → 本机隧道」里启用一次隧道，系统会请求添加 VPN 配置。"
         case .localDevVPN:
             "请先安装 LocalDevVPN，再启动位置会话。"
         case .proxyApp:

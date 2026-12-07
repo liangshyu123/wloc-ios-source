@@ -17,7 +17,7 @@ protocol PairingService: Sendable {
 }
 
 actor SecurePairingService: PairingService {
-    private let keychainService = "com.yu9191.wloc.rppairing"
+    private let keychainService = "com.yu9191.定位.rppairing"
     private let keychainAccount = "current-device"
 
     func storedRecord() throws -> PairingRecordSummary? {
