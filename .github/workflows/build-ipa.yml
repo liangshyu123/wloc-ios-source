@@ -60,10 +60,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$PWD/build/${{ matrix.suffix }}.xcarchive" \
             CURRENT_PROJECT_VERSION="$BUILD_NUM" \
-            MARKETING_VERSION="1.0" \
             IPHONEOS_DEPLOYMENT_TARGET=26.0 \
-            PRODUCT_BUNDLE_IDENTIFIER="${{ matrix.bundle }}" \
-            INFOPLIST_KEY_CFBundleDisplayName="${{ matrix.display }}" \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="${{ matrix.cond }}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -72,19 +69,30 @@ jobs:
             DEVELOPMENT_TEAM="" \
             2>&1 | tee build-${{ matrix.suffix }}.log | tail -50
 
-      - name: Package unsigned IPA
+      - name: Package unsigned IPA (with built-in VPN)
         run: |
           APP="build/${{ matrix.suffix }}.xcarchive/Products/Applications/RoamControl.app"
           test -d "$APP"
           rm -rf Payload && mkdir -p Payload
           cp -R "$APP" Payload/
-          # 未签名分发：去掉需要 entitlements 的扩展，避免安装后异常
-          rm -rf Payload/RoamControl.app/PlugIns
+          BID="${{ matrix.bundle }}"
+          NAME="${{ matrix.display }}"
+          # 保留内置 VPN（WlocTunnel）与实时活动扩展，并改写标识/显示名
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $NAME" Payload/RoamControl.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BID" Payload/RoamControl.app/Info.plist
+          if [ -d Payload/RoamControl.app/PlugIns ]; then
+            for ext in Payload/RoamControl.app/PlugIns/*.appex; do
+              [ -d "$ext" ] || continue
+              base=$(basename "$ext" .appex)
+              /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${BID}.${base}" "$ext/Info.plist" || true
+            done
+          fi
           rm -f "iOS27-${{ matrix.suffix }}.ipa"
           zip -r -y -q "iOS27-${{ matrix.suffix }}.ipa" Payload
-          echo "--- Info.plist ---"
+          echo "--- 包内信息 ---"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" Payload/RoamControl.app/Info.plist
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Payload/RoamControl.app/Info.plist
+          ls Payload/RoamControl.app/PlugIns || true
           ls -lh "iOS27-${{ matrix.suffix }}.ipa"
 
       - name: Upload artifact
