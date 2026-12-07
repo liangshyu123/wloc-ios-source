@@ -383,7 +383,7 @@
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Configuration/WlocLiveActivity-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = wloc;
+				INFOPLIST_KEY_CFBundleDisplayName = "iOS27专用";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -411,7 +411,7 @@
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Configuration/WlocLiveActivity-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = wloc;
+				INFOPLIST_KEY_CFBundleDisplayName = "iOS27专用";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -440,7 +440,7 @@
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Configuration/WlocTunnel-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "wloc 本机隧道";
+				INFOPLIST_KEY_CFBundleDisplayName = "iOS27专用 隧道";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -469,7 +469,7 @@
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Configuration/WlocTunnel-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "wloc 本机隧道";
+				INFOPLIST_KEY_CFBundleDisplayName = "iOS27专用 隧道";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

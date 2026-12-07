@@ -1,0 +1,74 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -list -project RoamControl.xcodeproj
+
+      - name: Install Rust + iOS target
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          rustup target add aarch64-apple-ios
+          "$HOME/.cargo/bin/cargo" --version
+
+      - name: Build pairing engine (Rust xcframework)
+        run: |
+          . "$HOME/.cargo/env"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          export DEVELOPER_DIR="$(xcode-select -p)"
+          zsh scripts/build-pairing-engine.sh
+          test -d Frameworks/RoamPairingFFI.xcframework
+
+      - name: Archive (unsigned)
+        run: |
+          set -o pipefail
+          BUILD_NUM=$(date -u +%m%d%H%M)
+          echo "BUILD_NUM=$BUILD_NUM" >> $GITHUB_ENV
+          xcodebuild clean archive \
+            -project RoamControl.xcodeproj \
+            -scheme RoamControl \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/wloc.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tee build.log | tail -60
+
+      - name: Package unsigned IPA (standard, no tunnel ext)
+        run: |
+          APP="build/wloc.xcarchive/Products/Applications/RoamControl.app"
+          test -d "$APP"
+          rm -rf Payload && mkdir -p Payload
+          cp -R "$APP" Payload/
+          rm -rf Payload/RoamControl.app/PlugIns/WlocTunnel.appex
+          rm -f iPhoneApp-unsigned.ipa
+          zip -r -y -q iPhoneApp-unsigned.ipa Payload
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" Payload/RoamControl.app/Info.plist
+          ls -lh iPhoneApp-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: iPhoneApp-unsigned.ipa

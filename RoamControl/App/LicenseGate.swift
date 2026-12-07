@@ -52,7 +52,9 @@ final class LicenseGate: ObservableObject {
     @Published private(set) var uiTrialBtnText: String = "免费试用 1 小时"
 
     /// 后台是否主动终止（封禁/删卡/踢下线）
-    @Published private(set) var serverRevoked: Bool = false
+    @Published private(set) var serverRevoked: Bool = UserDefaults.standard.bool(forKey: "wloc.serverRevoked") {
+        didSet { UserDefaults.standard.set(serverRevoked, forKey: "wloc.serverRevoked") }
+    }
     /// 终止原因，用于第一层弹窗
     @Published private(set) var revokeReason: RevokeReason?
     @Published private(set) var revokeMessage: String?
@@ -67,6 +69,7 @@ final class LicenseGate: ObservableObject {
 
     private var token: String?
     private var timer: Timer?
+    private var recheckTimer: Timer?
     private var failCount = 0
     private let deviceId: String
 
@@ -255,6 +258,8 @@ final class LicenseGate: ObservableObject {
             self.parseExpires(data["expires_at"])
             self.save()
             self.failCount = 0
+            self.recheckTimer?.invalidate()
+            self.recheckTimer = nil
             self.serverRevoked = false
             self.revokeReason = nil
             self.revokeMessage = nil
@@ -318,6 +323,18 @@ final class LicenseGate: ObservableObject {
         timer = nil
     }
 
+    /// 被服务端终止后不再彻底停跳：每 30 秒复查一次，
+    /// 后台解封 / 续费 / 加时后客户端能自动恢复，不需要杀进程重开。
+    private func scheduleRevokedRecheck() {
+        stopHeartbeat()
+        recheckTimer?.invalidate()
+        let t = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.beat() }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        recheckTimer = t
+    }
+
     private func beat() {
         guard let tk = token else { return }
 
@@ -332,8 +349,16 @@ final class LicenseGate: ObservableObject {
 
             if let success = json["ok"] as? Bool, success {
                 self.failCount = 0
+                if self.serverRevoked {
+                    self.recheckTimer?.invalidate(); self.recheckTimer = nil
+                    self.serverRevoked = false
+                    self.revokeReason = nil
+                    self.revokeMessage = nil
+                    if self.timer == nil { self.startHeartbeat() }
+                }
                 if let data = json["data"] as? [String: Any] {
-                    if let rm = data["remain_ms"] as? Double, rm > 0 {
+                    if let rm = data["remain_ms"] as? Double {
+                        // 后台加时 / 减时 / 改成已到期：一律以服务端为准
                         self.expiresAt = Date().timeIntervalSince1970 + rm / 1000.0
                         self.save()
                     }
@@ -353,7 +378,7 @@ final class LicenseGate: ObservableObject {
 
             if hardCodes.contains(code) {
                 // 保留 token 与本地记录，只标记终止状态 + 弹两层窗
-                self.stopHeartbeat()
+                self.scheduleRevokedRecheck()
                 self.revokeReason = RevokeReason.from(code: code)
                 self.revokeMessage = (e?["message"] as? String)
                 self.lastMessage = (e?["message"] as? String) ?? "授权已失效"
@@ -407,6 +432,12 @@ final class LicenseGate: ObservableObject {
         if let e = KeychainStore.get(service: LicenseGate.kcService, account: LicenseGate.kcExpires),
            let v = Double(e) {
             expiresAt = v
+        }
+        // 上次被后台终止过：保持锁定，交给心跳复查来恢复
+        if serverRevoked {
+            status = .suspended
+            startHeartbeat()
+            return
         }
         // 本地记录未过期就先进去
         if expiresAt <= 0 || expiresAt > Date().timeIntervalSince1970 {
